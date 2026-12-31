@@ -17,6 +17,13 @@ extern "C" {
 pub fn start() {
     std::panic::set_hook(Box::new(console_error_panic_hook::hook));
     console_log::init().unwrap();
+}
+
+#[wasm_bindgen]
+pub fn run(use_alt: bool) {
+    if use_alt {
+        game::objects::USE_ALT_PLAYER.store(true, std::sync::atomic::Ordering::SeqCst);
+    }
 
     let window = web_sys::window().unwrap();
 

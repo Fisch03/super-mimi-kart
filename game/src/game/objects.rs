@@ -2,7 +2,7 @@ pub mod map;
 pub use map::Map;
 
 mod player;
-pub use player::{ExternalPlayer, Player};
+pub use player::{ExternalPlayer, Player, USE_ALT_PLAYER};
 
 mod coin;
 pub use coin::Coin;

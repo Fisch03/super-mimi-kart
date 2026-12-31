@@ -72,9 +72,15 @@
   <div id="CanvasWrapper"><canvas id="GameCanvas"></canvas></div>
 
   <script type="module">
-    import init from "./game.js?v=5";
+      import init, {run} from "./game.js?v=6";
+
+    let params = new URLSearchParams(window.location.search);
+    let use_alt = params.has("mono");
+    console.log("use_alt", use_alt);
     setTimeout(async () => {
         await init();
+
+        await run(use_alt);
     }, 150);
   </script>
 </body>

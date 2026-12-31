@@ -9,6 +9,7 @@ use common::{
     map::TrackPosition, map_coord_to_world, types::*, world_coord_to_map,
 };
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use nalgebra::Point2;
 use parry2d::math::{Isometry, Vector};
@@ -18,10 +19,18 @@ use parry2d::utils::point_in_poly2d;
 const ROTATION_OFFSET: f32 = 186.0;
 const COLLIDER_RADIUS: f32 = 5.0;
 
+pub static USE_ALT_PLAYER: AtomicBool = AtomicBool::new(false);
+
 fn load_player(ctx: &CreateContext, transform: Transform) -> Billboard {
+    let sheet_name = if USE_ALT_PLAYER.load(Ordering::Relaxed) {
+        "player_mono"
+    } else {
+        "player"
+    };
+
     let sprite_sheet = ctx
         .assets
-        .load_sheet("player", || SpriteSheet::load_multi(ctx.gl, "player"));
+        .load_sheet(sheet_name, || SpriteSheet::load_multi(ctx.gl, sheet_name));
 
     let mut billboard = Billboard::new(ctx, "player", sprite_sheet);
     billboard.pos = transform.pos;
@@ -650,8 +659,8 @@ impl ExternalPlayer {
 
 impl Object for ExternalPlayer {
     fn update(&mut self, ctx: &mut UpdateContext) {
-        self.pos.x = f32::lerp(self.pos.x, self.target_pos.x, ctx.dt * 20.0);
-        self.pos.z = f32::lerp(self.pos.z, self.target_pos.y, ctx.dt * 20.0);
+        self.pos.x = f32::lerp(self.pos.x, self.target_pos.x, ctx.dt * 15.0);
+        self.pos.z = f32::lerp(self.pos.z, self.target_pos.y, ctx.dt * 15.0);
     }
 
     fn render(&self, ctx: &RenderContext) {
